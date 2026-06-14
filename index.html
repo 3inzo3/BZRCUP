@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#05070d" />
+<title>BZRCUP 3: SUMMER — Kitas skyrius kraunasi</title>
+<meta name="description" content="BZRCUP 3: Summer — privataus CS2 bendruomenės turnyro teaser. Be datos. Be komandų. Be favoritų. Tik signalas, kad trečia dalis tikrai artėja." />
+<meta property="og:title" content="BZRCUP 3: SUMMER" />
+<meta property="og:description" content="Kitas skyrius kraunasi. Coming this summer." />
+<meta property="og:type" content="website" />
+<style>
+/* ============================================================
+   RESET & TOKENS
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#05070d;
+  --bg-2:#080b14;
+  --bg-3:#0c1120;
+  --panel:rgba(14,19,33,.72);
+  --panel-solid:#0d1322;
+  --line:rgba(255,255,255,.08);
+  --line-strong:rgba(255,255,255,.16);
+  --txt:#eef2fb;
+  --txt-dim:#9aa6c0;
+  --txt-faint:#586079;
+  --orange:#ff7a18;
+  --gold:#ffc24b;
+  --red:#ff3b3b;
+  --blue:#2ea8ff;
+  --blue-deep:#0b2a4a;
+  --grad-fire:linear-gradient(100deg,#ff3b3b 0%,#ff7a18 42%,#ffc24b 100%);
+  --grad-night:linear-gradient(160deg,#0b1326 0%,#070a12 60%,#05070d 100%);
+  --maxw:1160px;
+  --ease:cubic-bezier(.16,.84,.34,1);
+  --font:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--txt);
+  line-height:1.65;
+  overflow-x:hidden;
+  letter-spacing:.2px;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:rgba(255,122,24,.32);color:#fff}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+button{font-family:inherit;cursor:pointer}
+
+/* Ambient page background: deep night + faint summer heat glow */
+body::before{
+  content:"";
+  position:fixed;inset:0;z-index:-3;
+  background:
+    radial-gradient(900px 600px at 78% -8%, rgba(255,122,24,.12), transparent 60%),
+    radial-gradient(800px 600px at 12% 8%, rgba(46,168,255,.10), transparent 60%),
+    radial-gradient(1100px 800px at 50% 120%, rgba(255,59,59,.07), transparent 55%),
+    var(--grad-night);
+}
+/* Faint grid + scanline texture */
+body::after{
+  content:"";
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:54px 54px;
+  mask-image:radial-gradient(circle at 50% 30%, #000 0%, transparent 78%);
+  -webkit-mask-image:radial-gradient(circle at 50% 30%, #000 0%, transparent 78%);
+}
+
+/* Particle canvas */
+#fx{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.85}
+
+/* ============================================================
+   TYPOGRAPHY HELPERS
+   ============================================================ */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:.72rem;
+  letter-spacing:.42em;
+  text-transform:uppercase;
+  color:var(--orange);
+  display:inline-flex;align-items:center;gap:10px;
+  margin-bottom:18px;
+}
+.eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,var(--orange),transparent)}
+.section-title{
+  font-size:clamp(1.7rem,5.4vw,3.1rem);
+  line-height:1.05;
+  font-weight:800;
+  letter-spacing:-.02em;
+  text-wrap:balance;
+}
+.lead{
+  color:var(--txt-dim);
+  font-size:clamp(1rem,2.6vw,1.18rem);
+  max-width:62ch;
+  margin-top:18px;
+}
+.fire-text{
+  background:var(--grad-fire);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+
+/* generic section spacing */
+section{position:relative;padding:clamp(70px,11vw,130px) 0}
+.divider-top{border-top:1px solid var(--line)}
+
+/* reveal on scroll */
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+header.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  transition:background .4s var(--ease),border-color .4s var(--ease),backdrop-filter .4s;
+  border-bottom:1px solid transparent;
+}
+header.nav.scrolled{
+  background:rgba(5,7,13,.72);
+  backdrop-filter:blur(14px) saturate(140%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  border-bottom:1px solid var(--line);
+}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.04em;font-size:1.02rem}
+.brand .dot{
+  width:11px;height:11px;border-radius:50%;
+  background:var(--grad-fire);
+  box-shadow:0 0 14px rgba(255,122,24,.85);
+  animation:pulse 2.4s infinite var(--ease);
+}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.7);opacity:.55}}
+.brand small{font-family:var(--mono);font-size:.62rem;letter-spacing:.3em;color:var(--txt-faint);font-weight:600}
+.nav-links{display:flex;gap:26px;align-items:center}
+.nav-links a{
+  font-size:.82rem;color:var(--txt-dim);letter-spacing:.04em;position:relative;
+  transition:color .25s;
+}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:-6px;height:1px;width:0;background:var(--grad-fire);transition:width .3s var(--ease)}
+.nav-links a:hover{color:var(--txt)}
+.nav-links a:hover::after{width:100%}
+.nav-tag{
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.22em;
+  padding:6px 12px;border:1px solid var(--line-strong);border-radius:999px;
+  color:var(--gold);background:rgba(255,194,75,.05);
+}
+.burger{display:none;flex-direction:column;gap:5px;background:none;border:0;padding:8px}
+.burger span{width:24px;height:2px;background:var(--txt);transition:.3s var(--ease)}
+
+/* mobile menu */
+.mobile-menu{
+  position:fixed;inset:64px 0 auto 0;z-index:99;
+  background:rgba(6,9,16,.97);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+  transform:translateY(-115%);transition:transform .45s var(--ease);
+  padding:14px 22px 26px;
+}
+.mobile-menu.open{transform:translateY(0)}
+.mobile-menu a{display:block;padding:13px 4px;color:var(--txt-dim);font-size:1rem;border-bottom:1px solid var(--line)}
+.mobile-menu a:last-child{border-bottom:0}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{
+  min-height:100svh;min-height:100vh;
+  display:flex;flex-direction:column;justify-content:center;
+  padding-top:90px;padding-bottom:60px;
+  position:relative;overflow:hidden;
+}
+/* hero heat/smoke layers */
+.hero .heat{
+  position:absolute;z-index:0;pointer-events:none;border-radius:50%;
+  filter:blur(70px);opacity:.55;mix-blend-mode:screen;
+}
+.hero .heat.a{width:60vw;height:60vw;left:-12vw;top:-8vw;background:radial-gradient(circle,rgba(255,122,24,.5),transparent 65%);animation:float1 16s ease-in-out infinite}
+.hero .heat.b{width:55vw;height:55vw;right:-14vw;bottom:-12vw;background:radial-gradient(circle,rgba(46,168,255,.42),transparent 65%);animation:float2 19s ease-in-out infinite}
+.hero .heat.c{width:48vw;height:48vw;left:30vw;bottom:-18vw;background:radial-gradient(circle,rgba(255,59,59,.34),transparent 64%);animation:float1 22s ease-in-out infinite reverse}
+@keyframes float1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(4%,5%) scale(1.08)}}
+@keyframes float2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-5%,-4%) scale(1.12)}}
+
+.hero-inner{position:relative;z-index:2;width:100%}
+.badges{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:26px}
+.badge{
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;
+  padding:8px 15px;border-radius:999px;display:inline-flex;align-items:center;gap:9px;
+  border:1px solid var(--line-strong);background:rgba(255,255,255,.025);
+}
+.badge .blip{width:7px;height:7px;border-radius:50%;background:var(--orange);box-shadow:0 0 10px var(--orange);animation:pulse 1.8s infinite}
+.badge.live{color:var(--gold);border-color:rgba(255,194,75,.4)}
+.badge.muted{color:var(--txt-dim)}
+.badge.muted .blip{background:var(--blue);box-shadow:0 0 10px var(--blue);animation:none;opacity:.6}
+
+h1.hero-title{
+  font-size:clamp(2.9rem,15vw,9.2rem);
+  line-height:.88;
+  font-weight:900;
+  letter-spacing:-.035em;
+  text-transform:uppercase;
+  margin:6px 0 4px;
+  position:relative;
+}
+h1.hero-title .l1{display:block;color:var(--txt)}
+h1.hero-title .l2{
+  display:block;
+  background:var(--grad-fire);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  filter:drop-shadow(0 0 38px rgba(255,122,24,.35));
+  background-size:200% auto;
+  animation:shimmer 7s linear infinite;
+  position:relative;
+}
+@keyframes shimmer{to{background-position:200% center}}
+/* glitch ghost on the fire line */
+h1.hero-title .l2[data-text]::before,
+h1.hero-title .l2[data-text]::after{
+  content:attr(data-text);position:absolute;left:0;top:0;
+  -webkit-background-clip:text;background-clip:text;
+}
+h1.hero-title .l2[data-text]::before{color:var(--blue);-webkit-text-fill-color:var(--blue);opacity:.0;mix-blend-mode:screen;animation:glitch 6.5s infinite}
+h1.hero-title .l2[data-text]::after{color:var(--red);-webkit-text-fill-color:var(--red);opacity:.0;mix-blend-mode:screen;animation:glitch 6.5s infinite .08s}
+@keyframes glitch{
+  0%,92%,100%{opacity:0;transform:translate(0,0)}
+  93%{opacity:.55;transform:translate(-3px,1px)}
+  95%{opacity:.4;transform:translate(3px,-2px)}
+  97%{opacity:.5;transform:translate(-2px,-1px)}
+}
+.hero-sub{
+  font-size:clamp(1.05rem,3.4vw,1.7rem);
+  font-weight:600;color:var(--txt);
+  letter-spacing:.01em;margin-top:14px;
+}
+.hero-sub .cursor{display:inline-block;width:.6ch;background:var(--orange);margin-left:2px;animation:blink 1.1s steps(1) infinite;color:transparent}
+@keyframes blink{50%{opacity:0}}
+.hero-text{color:var(--txt-dim);max-width:60ch;margin-top:22px;font-size:clamp(.98rem,2.6vw,1.12rem)}
+
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.btn{
+  font-size:.92rem;font-weight:700;letter-spacing:.02em;
+  padding:14px 26px;border-radius:12px;border:1px solid var(--line-strong);
+  background:rgba(255,255,255,.03);color:var(--txt);
+  display:inline-flex;align-items:center;gap:10px;
+  transition:transform .25s var(--ease),border-color .25s,background .25s,box-shadow .25s;
+}
+.btn:hover{transform:translateY(-3px);border-color:var(--line-strong);background:rgba(255,255,255,.06)}
+.btn .ic{font-size:1.05em;line-height:1}
+.btn.primary{
+  background:var(--grad-fire);color:#160a02;border:0;
+  box-shadow:0 12px 34px -10px rgba(255,122,24,.6);
+}
+.btn.primary:hover{box-shadow:0 18px 44px -10px rgba(255,122,24,.75)}
+
+.scroll-ind{
+  position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:3;
+  display:flex;flex-direction:column;align-items:center;gap:9px;
+  font-family:var(--mono);font-size:.6rem;letter-spacing:.3em;color:var(--txt-faint);text-transform:uppercase;
+}
+.mouse{width:24px;height:38px;border:1.5px solid var(--line-strong);border-radius:14px;position:relative}
+.mouse::before{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;border-radius:2px;background:var(--orange);transform:translateX(-50%);animation:wheel 1.8s infinite var(--ease)}
+@keyframes wheel{0%{opacity:0;transform:translate(-50%,0)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,12px)}}
+
+/* ============================================================
+   CARDS (generic grid)
+   ============================================================ */
+.grid{display:grid;gap:18px;margin-top:46px}
+.grid.c2{grid-template-columns:repeat(2,1fr)}
+.grid.c3{grid-template-columns:repeat(3,1fr)}
+.grid.c4{grid-template-columns:repeat(4,1fr)}
+.card{
+  position:relative;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:26px 24px;
+  overflow:hidden;
+  transition:transform .4s var(--ease),border-color .4s,box-shadow .4s;
+  backdrop-filter:blur(6px);
+}
+.card::before{
+  content:"";position:absolute;inset:0;border-radius:16px;padding:1px;
+  background:linear-gradient(140deg,rgba(255,122,24,.45),transparent 40%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:0;transition:opacity .4s;
+}
+.card:hover{transform:translateY(-6px);border-color:var(--line-strong);box-shadow:0 24px 50px -24px rgba(0,0,0,.8)}
+.card:hover::before{opacity:1}
+.card .num{font-family:var(--mono);font-size:.72rem;letter-spacing:.2em;color:var(--orange);opacity:.85}
+.card h3{font-size:1.16rem;font-weight:800;margin:12px 0 9px;letter-spacing:-.01em}
+.card p{color:var(--txt-dim);font-size:.95rem}
+.card .ic-badge{
+  width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:1.25rem;
+  background:rgba(255,122,24,.1);border:1px solid rgba(255,122,24,.22);margin-bottom:16px;
+}
+
+/* ============================================================
+   LEGACY (BZRCUP 2)
+   ============================================================ */
+.kicker-q{font-size:clamp(1.6rem,5vw,2.8rem);font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance}
+
+/* ============================================================
+   CLASSIFIED PLAYERS
+   ============================================================ */
+.players-grid{
+  display:grid;gap:14px;margin-top:42px;
+  grid-template-columns:repeat(5,1fr);
+}
+.pcard{
+  position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;
+  background:linear-gradient(180deg,#0e1424,#070a12);
+  border:1px solid var(--line);
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:14px;isolation:isolate;
+  transition:transform .4s var(--ease),border-color .4s;
+}
+.pcard:hover{transform:translateY(-5px);border-color:rgba(255,59,59,.4)}
+/* silhouette */
+.pcard .silo{
+  position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);
+  width:64%;height:64%;z-index:0;opacity:.5;
+  background:
+    radial-gradient(circle at 50% 26%, #1a2238 0 18%, transparent 19%),
+    linear-gradient(#1a2238,#1a2238);
+  -webkit-mask:radial-gradient(circle at 50% 22%, #000 16%, transparent 17%),
+    radial-gradient(ellipse 60% 46% at 50% 100%, #000 60%, transparent 62%);
+  mask:radial-gradient(circle at 50% 22%, #000 16%, transparent 17%),
+    radial-gradient(ellipse 60% 46% at 50% 100%, #000 60%, transparent 62%);
+}
+.pcard::after{
+  content:"";position:absolute;inset:0;z-index:1;
+  background:
+    repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,.22) 2px 3px),
+    radial-gradient(circle at 50% 30%, rgba(255,59,59,.10), transparent 60%);
+  mix-blend-mode:overlay;
+}
+.pcard .ptop{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:flex-start}
+.pcard .lock{font-size:1.05rem;opacity:.85}
+.pcard .cls{
+  font-family:var(--mono);font-size:.54rem;letter-spacing:.18em;color:var(--red);
+  border:1px solid rgba(255,59,59,.4);border-radius:5px;padding:3px 6px;background:rgba(255,59,59,.06);
+}
+.pcard .pbody{position:relative;z-index:3;margin-top:auto}
+.pcard .slotno{font-family:var(--mono);font-size:.66rem;letter-spacing:.18em;color:var(--txt-faint)}
+.pcard .tba{
+  font-weight:900;font-size:1.45rem;letter-spacing:.04em;margin:2px 0 4px;
+  color:#cfd7ea;position:relative;
+}
+.pcard .tba.glitch[data-text]::before{
+  content:attr(data-text);position:absolute;left:0;top:0;color:var(--blue);
+  clip-path:inset(0 0 55% 0);opacity:0;
+}
+.pcard:hover .tba.glitch[data-text]::before{animation:pglitch .5s steps(2) infinite}
+@keyframes pglitch{0%{opacity:.7;transform:translateX(-2px)}50%{opacity:.4;transform:translateX(2px)}100%{opacity:0}}
+.pcard .await{font-family:var(--mono);font-size:.56rem;letter-spacing:.14em;color:var(--txt-faint);text-transform:uppercase}
+
+/* ============================================================
+   FORMAT note
+   ============================================================ */
+.note{
+  margin-top:30px;padding:18px 22px;border-radius:13px;
+  border:1px solid var(--line);background:rgba(255,122,24,.045);
+  color:var(--txt-dim);font-size:.95rem;display:flex;gap:13px;align-items:flex-start;
+}
+.note .ic{color:var(--orange);font-size:1.1rem;flex-shrink:0}
+.card.q h3{font-size:1.5rem}
+
+/* ============================================================
+   TEASER VIDEO PLACEHOLDER
+   ============================================================ */
+.video-ph{
+  margin-top:46px;position:relative;border-radius:18px;overflow:hidden;
+  aspect-ratio:16/9;
+  background:radial-gradient(circle at 50% 50%, #11182b, #060911 70%);
+  display:grid;place-items:center;
+  border:1px solid var(--line);
+}
+.video-ph .frame{
+  position:absolute;inset:0;border-radius:18px;padding:2px;
+  background:linear-gradient(120deg,var(--orange),var(--blue),var(--red),var(--orange));
+  background-size:300% 300%;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  animation:borderflow 8s linear infinite;
+}
+@keyframes borderflow{to{background-position:300% 50%}}
+.video-ph .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.18) 3px 4px);pointer-events:none}
+.video-ph .center{position:relative;z-index:2;text-align:center;padding:20px}
+.play{
+  width:78px;height:78px;border-radius:50%;margin:0 auto 18px;
+  display:grid;place-items:center;
+  background:rgba(255,122,24,.12);border:1px solid rgba(255,122,24,.4);
+  box-shadow:0 0 0 0 rgba(255,122,24,.4);
+  animation:playpulse 2.6s infinite var(--ease);
+  transition:transform .3s var(--ease);
+}
+.video-ph:hover .play{transform:scale(1.08)}
+.play svg{width:30px;height:30px;margin-left:5px;fill:var(--gold)}
+@keyframes playpulse{0%{box-shadow:0 0 0 0 rgba(255,122,24,.35)}70%{box-shadow:0 0 0 26px rgba(255,122,24,0)}100%{box-shadow:0 0 0 0 rgba(255,122,24,0)}}
+.video-ph .vtitle{font-family:var(--mono);letter-spacing:.32em;font-size:.82rem;color:var(--txt);text-transform:uppercase}
+.video-ph .vstat{font-family:var(--mono);letter-spacing:.2em;font-size:.62rem;color:var(--orange);margin-top:10px}
+
+/* ============================================================
+   COUNTDOWN (unknown)
+   ============================================================ */
+.countdown{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:44px}
+.cd-unit{
+  min-width:120px;flex:1;max-width:170px;text-align:center;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:26px 14px;position:relative;overflow:hidden;
+}
+.cd-unit .val{
+  font-weight:900;font-size:clamp(2.4rem,9vw,4rem);line-height:1;
+  font-family:var(--mono);color:var(--txt);
+  background:var(--grad-fire);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:flick 3.2s infinite steps(2);
+}
+@keyframes flick{0%,100%{opacity:1}48%{opacity:.45}52%{opacity:.9}}
+.cd-unit .lbl{font-family:var(--mono);font-size:.6rem;letter-spacing:.24em;color:var(--txt-faint);text-transform:uppercase;margin-top:12px}
+.cd-note{text-align:center;color:var(--txt-dim);margin-top:26px;font-size:.98rem}
+.cd-note b{color:var(--gold);font-weight:700}
+
+/* ============================================================
+   TRANSMISSION LOG
+   ============================================================ */
+.log{
+  margin-top:42px;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(8,12,22,.9),rgba(5,7,13,.9));
+}
+.log-head{
+  display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.22em;color:var(--txt-dim);text-transform:uppercase;
+}
+.log-head .rec{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:pulse 1.4s infinite}
+.log-line{
+  display:flex;gap:16px;padding:15px 20px;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:.85rem;align-items:baseline;
+  transition:background .3s;
+}
+.log-line:last-child{border-bottom:0}
+.log-line:hover{background:rgba(255,122,24,.04)}
+.log-line .sig{color:var(--orange);flex-shrink:0;letter-spacing:.05em}
+.log-line .msg{color:var(--txt-dim)}
+.log-line .msg::before{content:"› ";color:var(--txt-faint)}
+/* scrolling ticker */
+.ticker{margin-top:18px;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;position:relative;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.ticker-track{display:inline-flex;gap:42px;white-space:nowrap;animation:ticker 28s linear infinite;font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;color:var(--txt-faint)}
+.ticker-track span b{color:var(--orange)}
+@keyframes ticker{to{transform:translateX(-50%)}}
+
+/* ============================================================
+   MANIFESTO
+   ============================================================ */
+.manifest{position:relative;text-align:center}
+.manifest .lead{margin:22px auto 0;text-align:left}
+.manifest-final{
+  margin-top:40px;font-size:clamp(1.4rem,5vw,2.5rem);font-weight:900;letter-spacing:-.01em;line-height:1.15;
+  text-wrap:balance;
+}
+
+/* ============================================================
+   FAQ
+   ============================================================ */
+.faq{margin-top:40px;border-top:1px solid var(--line)}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-q{
+  width:100%;text-align:left;background:none;border:0;color:var(--txt);
+  padding:22px 4px;font-size:clamp(1rem,2.8vw,1.18rem);font-weight:700;
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+}
+.faq-q .plus{
+  flex-shrink:0;width:26px;height:26px;border:1px solid var(--line-strong);border-radius:8px;
+  display:grid;place-items:center;color:var(--orange);transition:transform .35s var(--ease),background .3s;
+  font-size:1rem;
+}
+.faq-item.open .faq-q .plus{transform:rotate(135deg);background:rgba(255,122,24,.12)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .45s var(--ease)}
+.faq-a p{color:var(--txt-dim);padding:0 4px 22px;font-size:.98rem}
+
+/* ============================================================
+   FINAL CTA
+   ============================================================ */
+.final{
+  text-align:center;position:relative;overflow:hidden;
+  padding:clamp(90px,16vw,170px) 0;
+}
+.final::before{
+  content:"";position:absolute;inset:0;z-index:0;
+  background:radial-gradient(700px 400px at 50% 30%, rgba(255,122,24,.16), transparent 65%);
+}
+.final .inner{position:relative;z-index:2}
+.final h2{
+  font-size:clamp(2.4rem,12vw,6.5rem);font-weight:900;letter-spacing:-.03em;line-height:.9;text-transform:uppercase;
+}
+.final .ftext{color:var(--txt-dim);max-width:54ch;margin:24px auto 0;font-size:clamp(1rem,2.6vw,1.15rem)}
+.final .fline{margin-top:22px;font-family:var(--mono);letter-spacing:.18em;color:var(--gold);font-size:clamp(.8rem,2.4vw,1rem);text-transform:uppercase}
+.final .btn{margin-top:38px}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer{border-top:1px solid var(--line);padding:50px 0 60px;background:rgba(4,6,11,.6)}
+.foot-grid{display:flex;flex-wrap:wrap;justify-content:space-between;gap:30px;align-items:flex-start}
+.foot-brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.04em}
+.foot-lines{font-family:var(--mono);font-size:.78rem;line-height:2;color:var(--txt-faint);letter-spacing:.04em}
+.foot-lines .hl{color:var(--txt-dim)}
+.foot-meta{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;color:var(--txt-faint);margin-top:30px;text-align:center;border-top:1px solid var(--line);padding-top:24px}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:900px){
+  .grid.c4{grid-template-columns:repeat(2,1fr)}
+  .grid.c3{grid-template-columns:1fr}
+  .players-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:720px){
+  .nav-links{display:none}
+  .burger{display:flex}
+  .nav-tag{display:none}
+}
+@media(max-width:560px){
+  .grid.c2,.grid.c4{grid-template-columns:1fr}
+  .players-grid{grid-template-columns:repeat(2,1fr)}
+  .cta-row{flex-direction:column;align-items:stretch}
+  .btn{justify-content:center}
+  .cd-unit{min-width:0;max-width:none;flex:1 1 40%}
+  h1.hero-title{letter-spacing:-.02em}
+  .foot-grid{flex-direction:column}
+}
+@media(max-width:380px){
+  .wrap{padding:0 16px}
+  .players-grid{gap:10px}
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+  #fx{display:none}
+  .hero .heat{opacity:.4}
+}
+</style>
+</head>
+<body>
+
+<canvas id="fx"></canvas>
+
+<!-- ===================== NAV ===================== -->
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a href="#top" class="brand">
+      <span class="dot"></span>
+      <span>BZRCUP&nbsp;3<small>SUMMER&nbsp;EDITION</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#known">Kas žinoma</a>
+      <a href="#legacy">Legacy</a>
+      <a href="#summer">Summer</a>
+      <a href="#players">Žaidėjai</a>
+      <a href="#format">Formatas</a>
+      <a href="#teaser">Teaseris</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <span class="nav-tag">COMING&nbsp;THIS&nbsp;SUMMER</span>
+    <button class="burger" id="burger" aria-label="Meniu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#known">Kas žinoma</a>
+  <a href="#legacy">Legacy</a>
+  <a href="#summer">Summer Edition</a>
+  <a href="#players">Classified Players</a>
+  <a href="#format">Formatas</a>
+  <a href="#teaser">Teaseris</a>
+  <a href="#countdown">Countdown</a>
+  <a href="#faq">FAQ</a>
+</div>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero" id="top">
+  <span class="heat a"></span><span class="heat b"></span><span class="heat c"></span>
+  <div class="wrap hero-inner">
+    <div class="badges reveal">
+      <span class="badge live"><span class="blip"></span>COMING THIS SUMMER</span>
+      <span class="badge muted"><span class="blip"></span>DETAILS NOT ANNOUNCED</span>
+    </div>
+    <h1 class="hero-title reveal">
+      <span class="l1">BZRCUP 3:</span>
+      <span class="l2" data-text="SUMMER">SUMMER</span>
+    </h1>
+    <p class="hero-sub reveal">Kitas skyrius kraunasi.<span class="cursor">.</span></p>
+    <p class="hero-text reveal">BZRCUP 2 jau tapo istorija. Dabar prasideda laukimas to, kas ateis vasarą. Jokios datos. Jokių komandų. Jokių saugių prognozių. Tik signalas, kad BZRCUP 3 tikrai artėja.</p>
+    <div class="cta-row reveal">
+      <a href="#teaser" class="btn primary"><span class="ic">▶</span>Žiūrėti teaserį</a>
+      <a href="#known" class="btn">Kas žinoma?</a>
+      <a href="#legacy" class="btn">BZRCUP istorija</a>
+    </div>
+  </div>
+  <div class="scroll-ind" aria-hidden="true">
+    <div class="mouse"></div>
+    <span>SCROLL</span>
+  </div>
+</section>
+
+<!-- ===================== KNOWN ===================== -->
+<section id="known" class="divider-top">
+  <div class="wrap">
+    <span class="eyebrow reveal">Status report</span>
+    <h2 class="section-title reveal">Kas žinoma <span class="fire-text">dabar?</span></h2>
+    <p class="lead reveal">Kol kas faktų mažai. Bet tų kelių užtenka, kad suprastum — kažkas tikrai vyksta.</p>
+    <div class="grid c4">
+      <div class="card reveal">
+        <div class="ic-badge">🏆</div>
+        <div class="num">01</div>
+        <h3>Turnyras įvyks</h3>
+        <p>BZRCUP 3 nėra klausimas „ar“. Klausimas tik — kada.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ic-badge">☀️</div>
+        <div class="num">02</div>
+        <h3>Vasaros sezonas</h3>
+        <p>Trečia dalis ateis su nauja atmosfera, nauju spaudimu ir nauja istorija.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ic-badge">🕶️</div>
+        <div class="num">03</div>
+        <h3>Dalyviai nepaskelbti</h3>
+        <p>Kol kas nėra nei komandų, nei rosterių, nei favoritų. Viskas dar už uždangos.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ic-badge">⏳</div>
+        <div class="num">04</div>
+        <h3>Data dar slepiama</h3>
+        <p>Oficialus laikas bus paskelbtas vėliau. Šiuo metu vyksta tik tyla prieš audrą.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== LEGACY ===================== -->
+<section id="legacy" class="divider-top">
+  <div class="wrap">
+    <span class="eyebrow reveal">The legacy</span>
+    <h2 class="kicker-q reveal">Po BZRCUP 2 liko tik vienas klausimas — <span class="fire-text">kas toliau?</span></h2>
+    <p class="lead reveal">BZRCUP 2 uždarė vieną etapą. Buvo analizės, kofai, scouting reportai, emocijos, clutchai, ginčai, LAN aura, komandinė drama ir momentai, kurių niekas neplanavo. Bet BZRCUP tuo nesibaigė. Trečia dalis jau formuojasi kaip vasaros iššūkis — didesnis, švaresnis, karštesnis ir dar labiau nenuspėjamas.</p>
+    <div class="grid c3">
+      <div class="card reveal">
+        <div class="ic-badge">🎯</div>
+        <h3>Clutchai</h3>
+        <p>1vX situacijos, kvėpavimo sulaikymas ir momentai, kurie nusprendė viską paskutinę sekundę.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ic-badge">🌪️</div>
+        <h3>Chaosas</h3>
+        <p>Netikėti rezultatai, ginčai, perversmai ir drama, kurios nebuvo galima suplanuoti.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ic-badge">📜</div>
+        <h3>Istorija</h3>
+        <p>Iš draugų vakaro gimė tradicija. Kiekvienas sezonas — naujas skyrius tame pačiame pasakojime.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SUMMER EDITION ===================== -->
+<section id="summer" class="divider-top">
+  <div class="wrap">
+    <span class="eyebrow reveal">Summer edition</span>
+    <h2 class="section-title reveal">Ne tiesiog dar vienas vakaras <span class="fire-text">prie kompiuterio.</span></h2>
+    <p class="lead reveal">Tai bus vasaros BZRCUP versija — daugiau karščio, daugiau ego, daugiau istorijų ir dar daugiau klausimų, kas iš tikro gali atlaikyti spaudimą.</p>
+    <div class="grid c4">
+      <div class="card reveal">
+        <div class="ic-badge">🔥</div>
+        <h3>Karštis</h3>
+        <p>Vasaros atmosfera, bet serveryje temperatūra dar aukštesnė.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ic-badge">🎭</div>
+        <h3>Nauji naratyvai</h3>
+        <p>Po BZRCUP 2 visi turi reputaciją. BZRCUP 3 ją arba patvirtins, arba sudegins.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ic-badge">❓</div>
+        <h3>Nežinomi rosteriai</h3>
+        <p>Kol kas niekas nežino, kas bus komandoje su kuo. Ir tai yra pavojingiausia dalis.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ic-badge">👑</div>
+        <h3>MVP medžioklė</h3>
+        <p>Nauja scena. Nauji favoritai. Nauja karūna.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CLASSIFIED PLAYERS ===================== -->
+<section id="players" class="divider-top">
+  <div class="wrap">
+    <span class="eyebrow reveal">Classified players</span>
+    <h2 class="section-title reveal">Kol kas nėra žaidėjų. <span class="fire-text">Tik šešėliai.</span></h2>
+    <p class="lead reveal">Vardai dar nepaskelbti. Komandos dar nesudėtos. Favoritai dar neegzistuoja. Kol kas visi yra tik potencialūs kaltininkai būsimos istorijos.</p>
+    <div class="players-grid" id="playersGrid"><!-- generated --></div>
+  </div>
+</section>
+
+<!-- ===================== FORMAT ===================== -->
+<section id="format" class="divider-top">
+  <div class="wrap">
+    <span class="eyebrow reveal">The format</span>
+    <h2 class="section-title reveal">Formatas dar <span class="fire-text">nepatvirtintas</span></h2>
+    <p class="lead reveal">Taisyklių dar nėra. Bet kryptis jau aiški — lengvai niekas nepraslys.</p>
+    <div class="grid c4">
+      <div class="card q reveal"><div class="num">?</div><h3>BO3?</h3><p>Klasikinis kelias.</p></div>
+      <div class="card q reveal"><div class="num">?</div><h3>BO5?</h3><p>Maratonas tik tiems, kurie turi nervų.</p></div>
+      <div class="card q reveal"><div class="num">?</div><h3>Private lobby</h3><p>Uždara scena, bet tikras spaudimas.</p></div>
+      <div class="card q reveal"><div class="num">?</div><h3>Overtime?</h3><p>Jei reikės — niekas nepabėgs.</p></div>
+    </div>
+    <div class="note reveal"><span class="ic">⚠</span><span>Galutinis formatas bus paskelbtas vėliau. Kol kas aišku tik viena — lengva nebus.</span></div>
+  </div>
+</section>
+
+<!-- ===================== TEASER VIDEO ===================== -->
+<section id="teaser" class="divider-top">
+  <div class="wrap">
+    <span class="eyebrow reveal">The teaser</span>
+    <h2 class="section-title reveal">Teaseris <span class="fire-text">kraunasi</span></h2>
+    <p class="lead reveal">Čia atsiras BZRCUP 3: Summer intro video, kai signalas bus paruoštas.</p>
+    <div class="video-ph reveal" role="img" aria-label="BZRCUP 3 Summer teaser video placeholder">
+      <span class="frame"></span>
+      <span class="scan"></span>
+      <div class="center">
+        <div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        <div class="vtitle">BZRCUP 3 SUMMER TEASER</div>
+        <div class="vstat">// SIGNAL LOADING…</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== COUNTDOWN ===================== -->
+<section id="countdown" class="divider-top">
+  <div class="wrap" style="text-align:center">
+    <span class="eyebrow reveal" style="justify-content:center">The countdown</span>
+    <h2 class="section-title reveal">Countdown: <span class="fire-text">nežinomas</span></h2>
+    <div class="countdown">
+      <div class="cd-unit reveal"><div class="val">–</div><div class="lbl">Dienos</div></div>
+      <div class="cd-unit reveal"><div class="val">–</div><div class="lbl">Valandos</div></div>
+      <div class="cd-unit reveal"><div class="val">–</div><div class="lbl">Minutės</div></div>
+      <div class="cd-unit reveal"><div class="val">–</div><div class="lbl">Sekundės</div></div>
+    </div>
+    <p class="cd-note reveal"><b>Data dar nepaskelbta.</b> Spaudimas jau prasidėjo.</p>
+  </div>
+</section>
+
+<!-- ===================== TRANSMISSION LOG ===================== -->
+<section id="log" class="divider-top">
+  <div class="wrap">
+    <span class="eyebrow reveal">Transmission log</span>
+    <h2 class="section-title reveal">Perimti <span class="fire-text">signalai</span></h2>
+    <p class="lead reveal">Konfidencialūs transliacijos užrašai. Tai viskas, ką kol kas leidžiama atskleisti.</p>
+    <div class="log reveal">
+      <div class="log-head"><span class="rec"></span>// ENCRYPTED FEED — BZRCUP_3_SUMMER</div>
+      <div class="log-line"><span class="sig">SIGNALAS #001</span><span class="msg">BZRCUP 3 patvirtintas kaip vasaros skyrius.</span></div>
+      <div class="log-line"><span class="sig">SIGNALAS #002</span><span class="msg">Dalyviai dar neskelbiami.</span></div>
+      <div class="log-line"><span class="sig">SIGNALAS #003</span><span class="msg">Komandos dar nesudėtos.</span></div>
+      <div class="log-line"><span class="sig">SIGNALAS #004</span><span class="msg">Data bus paskelbta vėliau.</span></div>
+      <div class="log-line"><span class="sig">SIGNALAS #005</span><span class="msg">Istorija tęsiasi.</span></div>
+    </div>
+    <div class="ticker reveal" aria-hidden="true">
+      <div class="ticker-track">
+        <span><b>// SIGNALAS #001</b> BZRCUP 3 PATVIRTINTAS · <b>#002</b> DALYVIAI DAR NESKELBIAMI · <b>#003</b> KOMANDOS DAR NESUDĖTOS · <b>#004</b> DATA BUS PASKELBTA VĖLIAU · <b>#005</b> ISTORIJA TĘSIASI · </span>
+        <span><b>// SIGNALAS #001</b> BZRCUP 3 PATVIRTINTAS · <b>#002</b> DALYVIAI DAR NESKELBIAMI · <b>#003</b> KOMANDOS DAR NESUDĖTOS · <b>#004</b> DATA BUS PASKELBTA VĖLIAU · <b>#005</b> ISTORIJA TĘSIASI · </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MANIFESTO ===================== -->
+<section id="manifest" class="divider-top">
+  <div class="wrap manifest">
+    <span class="eyebrow reveal" style="justify-content:center">Manifestas</span>
+    <h2 class="section-title reveal">BZRCUP nėra <span class="fire-text">tik matchas.</span></h2>
+    <p class="lead reveal">BZRCUP prasidėjo kaip draugų vakaras. Tada atsirado analizės, kofai, scouting reportai, komandų dramos, MVP naratyvai ir momentai, kurių neįmanoma suplanuoti. Dabar BZRCUP 3 ateina kaip naujas vasaros skyrius — dar be datos, dar be komandų, bet jau su aiškiu pažadu: kai serveris užsikraus, teorijos baigsis.</p>
+    <p class="manifest-final reveal"><span class="fire-text">Vasara ateis. Serveris užsikraus. Istorija tęsis.</span></p>
+  </div>
+</section>
+
+<!-- ===================== FAQ ===================== -->
+<section id="faq" class="divider-top">
+  <div class="wrap">
+    <span class="eyebrow reveal">FAQ</span>
+    <h2 class="section-title reveal">Dažniausi <span class="fire-text">klausimai</span></h2>
+    <div class="faq" id="faq">
+      <div class="faq-item">
+        <button class="faq-q">Kada vyks BZRCUP 3?<span class="plus">+</span></button>
+        <div class="faq-a"><p>Data dar nepaskelbta.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Kas dalyvaus?<span class="plus">+</span></button>
+        <div class="faq-a"><p>Dalyviai dar nepatvirtinti.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Ar jau galima registruotis?<span class="plus">+</span></button>
+        <div class="faq-a"><p>Ne. Šiuo metu tai tik teaser landing page. Registracijos nėra.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Koks bus formatas?<span class="plus">+</span></button>
+        <div class="faq-a"><p>Formatą paskelbsime vėliau.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q">Ar BZRCUP tikrai tęsis?<span class="plus">+</span></button>
+        <div class="faq-a"><p>Taip. BZRCUP 3 tikrai bus.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FINAL CTA ===================== -->
+<section class="final divider-top">
+  <div class="wrap inner">
+    <h2 class="reveal">BZRCUP 3:<br><span class="fire-text">SUMMER</span></h2>
+    <p class="ftext reveal">Kol kas nėra datos. Nėra komandų. Nėra favoritų. Bet yra viena aiški žinutė — trečia dalis ateina.</p>
+    <p class="fline reveal">The next chapter is heating up.</p>
+    <a href="#top" class="btn primary reveal">Laukti signalo</a>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand"><span class="dot" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--grad-fire);box-shadow:0 0 14px rgba(255,122,24,.85)"></span>BZRCUP 3: SUMMER</div>
+        <p style="color:var(--txt-faint);font-size:.86rem;margin-top:12px;max-width:34ch">Privataus CS2 bendruomenės turnyro teaser. Tylos akimirka prieš vasaros audrą.</p>
+      </div>
+      <div class="foot-lines">
+        <div class="hl">BZRCUP 3: Summer — private CS2 community tournament teaser.</div>
+        <div>No official date announced.</div>
+        <div>No registrations open.</div>
+        <div>More information coming soon.</div>
+      </div>
+    </div>
+    <div class="foot-meta">© <span id="yr"></span> BZRCUP · COMMUNITY EDITION · ALL SIGNALS ENCRYPTED</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- year ---------- */
+  document.getElementById("yr").textContent = new Date().getFullYear();
+
+  /* ---------- nav scrolled state ---------- */
+  var nav = document.getElementById("nav");
+  function onScroll(){ nav.classList.toggle("scrolled", window.scrollY > 24); }
+  onScroll();
+  window.addEventListener("scroll", onScroll, {passive:true});
+
+  /* ---------- mobile menu ---------- */
+  var burger = document.getElementById("burger"), menu = document.getElementById("mobileMenu");
+  burger.addEventListener("click", function(){
+    var open = menu.classList.toggle("open");
+    burger.setAttribute("aria-expanded", open);
+  });
+  menu.querySelectorAll("a").forEach(function(a){
+    a.addEventListener("click", function(){ menu.classList.remove("open"); burger.setAttribute("aria-expanded","false"); });
+  });
+
+  /* ---------- classified players ---------- */
+  var pg = document.getElementById("playersGrid");
+  var states = ["CLASSIFIED","AWAITING CONFIRMATION"];
+  var html = "";
+  for(var i=1;i<=10;i++){
+    var n = (i<10?"0":"")+i;
+    html +=
+      '<div class="pcard">'+
+        '<div class="silo"></div>'+
+        '<div class="ptop"><span class="lock">🔒</span><span class="cls">CLASSIFIED</span></div>'+
+        '<div class="pbody">'+
+          '<div class="slotno">PLAYER SLOT '+n+'</div>'+
+          '<div class="tba glitch" data-text="TBA">TBA</div>'+
+          '<div class="await">AWAITING CONFIRMATION</div>'+
+        '</div>'+
+      '</div>';
+  }
+  pg.innerHTML = html;
+
+  /* ---------- FAQ accordion ---------- */
+  document.querySelectorAll(".faq-item").forEach(function(item){
+    var q = item.querySelector(".faq-q"), a = item.querySelector(".faq-a");
+    q.addEventListener("click", function(){
+      var open = item.classList.contains("open");
+      document.querySelectorAll(".faq-item").forEach(function(it){
+        it.classList.remove("open");
+        it.querySelector(".faq-a").style.maxHeight = null;
+      });
+      if(!open){ item.classList.add("open"); a.style.maxHeight = a.scrollHeight + "px"; }
+    });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  var revealEls = document.querySelectorAll(".reveal");
+  if("IntersectionObserver" in window && !reduce){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, {threshold:.12, rootMargin:"0px 0px -8% 0px"});
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add("in"); });
+  }
+
+  /* ---------- particle / ember canvas ---------- */
+  if(!reduce){
+    var c = document.getElementById("fx"), ctx = c.getContext("2d"), W, H, parts = [], DPR = Math.min(window.devicePixelRatio||1, 2);
+    function resize(){
+      W = c.width = innerWidth * DPR; H = c.height = innerHeight * DPR;
+      c.style.width = innerWidth+"px"; c.style.height = innerHeight+"px";
+    }
+    resize();
+    window.addEventListener("resize", resize);
+    var count = innerWidth < 600 ? 34 : 70;
+    var colors = ["255,122,24","255,194,75","255,59,59","46,168,255"];
+    function spawn(initial){
+      return {
+        x: Math.random()*W,
+        y: initial ? Math.random()*H : H + 20,
+        r: (Math.random()*1.8+0.5)*DPR,
+        vy: -(Math.random()*0.5+0.18)*DPR,
+        vx: (Math.random()-0.5)*0.4*DPR,
+        a: Math.random()*0.5+0.15,
+        tw: Math.random()*0.02+0.005,
+        col: colors[(Math.random()*colors.length)|0],
+        ph: Math.random()*Math.PI*2
+      };
+    }
+    for(var k=0;k<count;k++) parts.push(spawn(true));
+    function loop(){
+      ctx.clearRect(0,0,W,H);
+      for(var i=0;i<parts.length;i++){
+        var p = parts[i];
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(p.ph)*0.2*DPR;
+        p.ph += p.tw;
+        var flick = 0.6 + Math.sin(p.ph*3)*0.4;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fillStyle = "rgba("+p.col+","+(p.a*flick)+")";
+        ctx.shadowBlur = 8*DPR;
+        ctx.shadowColor = "rgba("+p.col+",0.8)";
+        ctx.fill();
+        if(p.y < -20 || p.x < -30 || p.x > W+30){ parts[i] = spawn(false); }
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  }
+})();
+</script>
+</body>
+</html>
